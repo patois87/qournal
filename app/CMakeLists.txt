@@ -197,7 +197,11 @@ elseif (APPLE AND NOT IOS)
     set(MACOS_ICON ${PROJECT_SOURCE_DIR}/packaging/macos/qournal.icns)
     target_sources(qournal PRIVATE ${MACOS_ICON})
     set_source_files_properties(${MACOS_ICON} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-    set_target_properties(qournal PROPERTIES MACOSX_BUNDLE_ICON_FILE qournal.icns)
+    # The access to the microphone and the documents of the Finder, which the default of Qt does not have
+    set_target_properties(qournal PROPERTIES
+        MACOSX_BUNDLE_ICON_FILE qournal.icns
+        MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/packaging/macos/Info.plist.in
+    )
 endif ()
 qt_add_resources(qournal "appicon" PREFIX "/" BASE ${CMAKE_CURRENT_SOURCE_DIR}/icons FILES icons/qournal.png)
 

@@ -118,6 +118,9 @@ xattr -dr com.apple.quarantine /Applications/qournal.app
 
 On macOS 14, a click on the application with the Control key held and "Open" does the same as steps 2 and 3.
 
+The same disk image, signed with a certificate of Apple and notarized, so that it opens without these steps, is
+sold for 5 CHF at [vereo.ch/software/qournal-macos](https://vereo.ch/software/qournal-macos).
+
 ## Donations
 
 The packages here cost nothing. If Qournal is of use to you, a donation helps the work on it to go on: there is a
@@ -160,6 +163,20 @@ Build with the Qt for macOS as above; the application is `build/app/qournal.app`
 `-DCMAKE_OSX_DEPLOYMENT_TARGET=14.4` (what Qt 6.12 asks for), or it runs on the macOS of the machine that built it
 only. `~/Qt/6.12.0/macos/bin/macdeployqt build/app/qournal.app -qmldir=app/qml -dmg` puts Qt into the application
 and makes the disk image.
+
+To sign it with a certificate "Developer ID Application" of your own, sign what is in the application with the
+hardened runtime, and then the application with the rights of `packaging/macos/qournal.entitlements` (the JIT of
+Qt Quick, the microphone):
+
+```sh
+codesign --force --deep --timestamp --options runtime --sign "Developer ID Application: ..." qournal.app
+codesign --force --timestamp --options runtime --entitlements packaging/macos/qournal.entitlements \
+    --sign "Developer ID Application: ..." qournal.app
+```
+
+Then make the disk image with `hdiutil create`, sign it too, and have it notarized with `xcrun notarytool submit
+--wait` and `xcrun stapler staple`. The `Info.plist` of the application (`packaging/macos/Info.plist.in`) has the
+text macOS shows when it asks for the microphone, without which a signed application is stopped when it records.
 
 ### Android
 
