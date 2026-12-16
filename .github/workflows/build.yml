@@ -132,11 +132,17 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build and test
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DREQUIRE_ALL_FEATURES=ON
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DREQUIRE_ALL_FEATURES=ON -DQML_BYTECODE_ONLY=ON
           cmake --build build
           QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
       - name: Package
         run: |
+          # Private functions of Qt would tie the package to the exact version of Qt of the distribution
+          objdump -T build/app/qournal > symbols.txt
+          if grep PRIVATE_API symbols.txt; then
+            echo "The application uses private functions of Qt" >&2
+            exit 1
+          fi
           cd build
           cpack -G ${{ matrix.generator }}
           for file in qournal*.${{ matrix.kind }}; do

@@ -143,7 +143,8 @@ build/app/qournal
 
 ### Packages for Linux
 
-- `.deb` or `.rpm`, with the Qt of the distribution (configure without `CMAKE_PREFIX_PATH`):
+- `.deb` or `.rpm`, with the Qt of the distribution (configure without `CMAKE_PREFIX_PATH`, and with
+  `-DQML_BYTECODE_ONLY=ON`, so that the package keeps working when the distribution updates Qt):
   `cd build && cpack -G DEB` (or `RPM`)
 - AppImage, with the Qt it was built with inside: `packaging/linux/appimage.sh build ~/Qt/6.12.0/gcc_64`. Build it
   on the oldest distribution it is to run on.

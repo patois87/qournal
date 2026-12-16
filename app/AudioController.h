@@ -73,6 +73,8 @@ public:
     void setCompact(bool compact);
     double gain() const { return m_gain; }
     void setGain(double gain);
+    /// Gives the settings above the values a new user has (Preferences, "Reset")
+    Q_INVOKABLE void resetSettings();
 
     /// Starts a recording into a new file of the folder, named by the date and time. failed() tells why not
     Q_INVOKABLE bool startRecording();
@@ -119,10 +121,12 @@ private:
     std::unique_ptr<Backend> m_backend;  ///< the objects of Qt Multimedia, if it is there
     QString m_folder;
     QString m_recordingFile;
-    int m_seekTime = 5;
+    static constexpr int DEFAULT_SEEK_TIME = 5;
+    static constexpr double DEFAULT_GAIN = 1.0;
+    int m_seekTime = DEFAULT_SEEK_TIME;
     QString m_inputDevice;
     QString m_outputDevice;
-    double m_gain = 1.0;
+    double m_gain = DEFAULT_GAIN;
     bool m_compact = false;
     int m_formatIndex = -1;       ///< the format of the recording in progress
     qint64 m_startPosition = -1;  ///< where the playback starts once the file is loaded

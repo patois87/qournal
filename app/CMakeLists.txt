@@ -77,6 +77,9 @@ qt_add_qml_module(qournal
         ToolbarModel.cpp
         ToolbarModel.h
 )
+if (QML_BYTECODE_ONLY)
+    set_property(TARGET qournal APPEND PROPERTY QT_QMLCACHEGEN_ARGUMENTS --only-bytecode)
+endif ()
 
 # The icon themes of Xournal++, see icons/README.md
 file(GLOB ICON_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS icons/*/*.svg)
@@ -259,7 +262,7 @@ if (ANDROID)
         QT_ANDROID_PACKAGE_SOURCE_DIR ${ANDROID_PACKAGE_DIR}
         QT_ANDROID_PACKAGE_NAME ${ANDROID_APPLICATION_ID}
         QT_ANDROID_VERSION_NAME ${PROJECT_VERSION}
-        QT_ANDROID_VERSION_CODE 10
+        QT_ANDROID_VERSION_CODE 11
     )
 endif ()
 

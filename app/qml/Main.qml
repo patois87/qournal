@@ -61,12 +61,42 @@ ApplicationWindow {
     property bool toolbarVisible: true
     property bool closeConfirmed: false
     property bool sidebarVisible: true
+
+    // What a new user has, and what "Reset" in the preferences goes back to: the properties below take their
+    // values from here, so that a default is written once
+    readonly property var interfaceDefaults: ({
+        themeMode: "system",
+        layoutMode: "auto",
+        iconTheme: "lucide",
+        iconSize: 24,
+        inputInfoVisible: false,
+        scrollbars: "auto",
+        sidebarRight: false,
+        previewNumbers: "below",
+        titleShowsPath: false,
+        titleShowsPage: false,
+        fullScreenMenubar: true,
+        fullScreenToolbars: true,
+        fullScreenSidebar: true,
+        presentationMenubar: false,
+        presentationToolbars: false,
+        presentationSidebar: false,
+        saveNamePattern: qsTr("%F-Note-%H-%M"),
+        exportNamePattern: qsTr("%{name}_annotated"),
+        openAnnotationOfPdf: true,
+        openLastAtStart: false,
+        paperUnit: "cm",
+        latexCommand: "",
+        latexTemplate: "",
+        paletteFile: ""
+    })
+
     /// A line at the bottom with what the last input device reported
-    property bool inputInfoVisible: false
+    property bool inputInfoVisible: interfaceDefaults.inputInfoVisible
 
     // The view, as in the settings of Xournal++
     /// "auto" (right, but none in the touch layout, where they only take room), "right", "left" or "hidden"
-    property string scrollbars: "auto"
+    property string scrollbars: interfaceDefaults.scrollbars
     readonly property string scrollbarSide: scrollbars === "auto" ? (touchUi ? "hidden" : "right") : scrollbars
 
     /// The room at an edge of the window that is not for the application: the status bar and the navigation bar of a
@@ -78,23 +108,24 @@ ApplicationWindow {
             return 0
         }
     }
-    property bool sidebarRight: false
-    property string previewNumbers: "below"  ///< where the previews have their numbers, see PageSidebar
-    property bool titleShowsPath: false
-    property bool titleShowsPage: false
+    property bool sidebarRight: interfaceDefaults.sidebarRight
+    /// Where the previews have their numbers, see PageSidebar
+    property string previewNumbers: interfaceDefaults.previewNumbers
+    property bool titleShowsPath: interfaceDefaults.titleShowsPath
+    property bool titleShowsPage: interfaceDefaults.titleShowsPage
     /// What full screen and presentation mode show
-    property bool fullScreenMenubar: true
-    property bool fullScreenToolbars: true
-    property bool fullScreenSidebar: true
-    property bool presentationMenubar: false
-    property bool presentationToolbars: false
-    property bool presentationSidebar: false
+    property bool fullScreenMenubar: interfaceDefaults.fullScreenMenubar
+    property bool fullScreenToolbars: interfaceDefaults.fullScreenToolbars
+    property bool fullScreenSidebar: interfaceDefaults.fullScreenSidebar
+    property bool presentationMenubar: interfaceDefaults.presentationMenubar
+    property bool presentationToolbars: interfaceDefaults.presentationToolbars
+    property bool presentationSidebar: interfaceDefaults.presentationSidebar
     // Files
-    property string saveNamePattern: qsTr("%F-Note-%H-%M")
-    property string exportNamePattern: qsTr("%{name}_annotated")
-    property bool openAnnotationOfPdf: true
-    property bool openLastAtStart: false
-    property string paperUnit: "cm"  ///< "cm", "mm", "in" or "pt"
+    property string saveNamePattern: interfaceDefaults.saveNamePattern
+    property string exportNamePattern: interfaceDefaults.exportNamePattern
+    property bool openAnnotationOfPdf: interfaceDefaults.openAnnotationOfPdf
+    property bool openLastAtStart: interfaceDefaults.openLastAtStart
+    property string paperUnit: interfaceDefaults.paperUnit  ///< "cm", "mm", "in" or "pt"
     property url lastFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
     property url lastImageFolder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
 
@@ -130,7 +161,7 @@ ApplicationWindow {
 
     // The arrangement for fingers and a pen, as on tablets: the menus behind one button, larger buttons, the
     // sidebar on top of the page. "auto" chooses it on Android and iOS
-    property string layoutMode: "auto"
+    property string layoutMode: interfaceDefaults.layoutMode
     readonly property bool touchUi: layoutMode === "touch"
                                     || (layoutMode === "auto" && (Qt.platform.os === "android"
                                                                   || Qt.platform.os === "ios"))
@@ -157,12 +188,12 @@ ApplicationWindow {
     }
 
     // The look of the user interface; kept between sessions, see uiSettings
-    property string themeMode: "system"
-    property string iconTheme: "lucide"
-    property int iconSize: 24
-    property string paletteFile: ""
-    property string latexCommand: ""
-    property string latexTemplate: ""
+    property string themeMode: interfaceDefaults.themeMode
+    property string iconTheme: interfaceDefaults.iconTheme
+    property int iconSize: interfaceDefaults.iconSize
+    property string paletteFile: interfaceDefaults.paletteFile
+    property string latexCommand: interfaceDefaults.latexCommand
+    property string latexTemplate: interfaceDefaults.latexTemplate
     // The items of the toolbars, by "top1", "left1", ...: those of the chosen configuration, see ToolbarModel.
     // They are ids of actions and of the controls of ToolbarItem
     readonly property var bars: toolbars.bars
@@ -622,37 +653,11 @@ ApplicationWindow {
     }
 
     function resetInterfaceSettings() {
-        themeMode = "system"
-        layoutMode = "auto"
-        iconTheme = "lucide"
-        iconSize = 24
-        inputInfoVisible = false
-        scrollbars = "auto"
-        sidebarRight = false
-        previewNumbers = "below"
-        titleShowsPath = false
-        titleShowsPage = false
-        fullScreenMenubar = true
-        fullScreenToolbars = true
-        fullScreenSidebar = true
-        presentationMenubar = false
-        presentationToolbars = false
-        presentationSidebar = false
-        saveNamePattern = qsTr("%F-Note-%H-%M")
-        exportNamePattern = qsTr("%{name}_annotated")
-        openAnnotationOfPdf = true
-        openLastAtStart = false
-        paperUnit = "cm"
+        for (const name of Object.keys(interfaceDefaults)) {
+            root[name] = interfaceDefaults[name]
+        }
         toolbars.current = ""
-        latexCommand = ""
-        latexTemplate = ""
-        audio.folder = ""
-        audio.seekTime = 5
-        audio.inputDevice = ""
-        audio.outputDevice = ""
-        audio.gain = 1
-        audio.compact = false
-        paletteFile = ""
+        audio.resetSettings()
         colorPalette.reset()
     }
 

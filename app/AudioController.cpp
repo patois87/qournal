@@ -210,6 +210,15 @@ bool AudioController::recordsVorbis() const {
 #endif
 }
 
+void AudioController::resetSettings() {
+    setFolder({});
+    setSeekTime(DEFAULT_SEEK_TIME);
+    setInputDevice({});
+    setOutputDevice({});
+    setGain(DEFAULT_GAIN);
+    setCompact(false);
+}
+
 void AudioController::setCompact(bool compact) {
     if (m_compact != compact) {
         m_compact = compact;

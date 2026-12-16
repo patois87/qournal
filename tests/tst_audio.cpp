@@ -246,6 +246,19 @@ private slots:
         QCOMPARE(audio.seekTime(), 1);
         audio.setSeekTime(10);
         QCOMPARE(audio.seekTime(), 10);
+
+        // "Reset" in the preferences: what a new controller has
+        audio.setFolder(QUrl::fromLocalFile(recordings.path()).toString());
+        audio.setGain(0.5);
+        audio.setCompact(true);
+        audio.resetSettings();
+        const AudioController fresh;
+        QCOMPARE(audio.folder(), fresh.folder());
+        QCOMPARE(audio.seekTime(), fresh.seekTime());
+        QCOMPARE(audio.gain(), fresh.gain());
+        QCOMPARE(audio.compact(), fresh.compact());
+        QCOMPARE(audio.inputDevice(), fresh.inputDevice());
+        QCOMPARE(audio.outputDevice(), fresh.outputDevice());
     }
 
     void playback() {

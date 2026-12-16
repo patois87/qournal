@@ -5,7 +5,7 @@ if (POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif ()
 
-project(qournal VERSION 1.1.2 LANGUAGES CXX)
+project(qournal VERSION 1.1.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,6 +23,12 @@ find_package(Qt6 6.5 QUIET OPTIONAL_COMPONENTS Svg PrintSupport LinguistTools Mu
 if (UNIX AND NOT APPLE AND NOT ANDROID)
     find_package(Qt6 6.5 QUIET OPTIONAL_COMPONENTS DBus)
 endif ()
+
+# The packages of the distributions use the Qt of the system, which the distribution updates on its own. The C++ that
+# qmlcachegen makes of the QML calls private functions of QtQml, which are tied to the exact version of Qt they were
+# built with (Qt_6.11_PRIVATE_API): Fedora could not install the package any more once it had Qt 6.12. With this, the
+# QML is compiled to byte code only, which Qt compiles again from the QML files inside when its version differs
+option(QML_BYTECODE_ONLY "Compile the QML to byte code only, not to C++ (for a Qt of the system)" OFF)
 
 # Packages are built with everything: a module missing on the build machine must not go unnoticed
 option(REQUIRE_ALL_FEATURES "Fail if an optional Qt module is missing" OFF)
